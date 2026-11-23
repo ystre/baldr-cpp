@@ -22,7 +22,7 @@ namespace {
 namespace beast = boost::beast;
 namespace http = boost::beast::http;
 
-constexpr auto default_api_version = "v1.43";
+constexpr auto default_api_version = "v1.44";
 
 /**
  * @brief   Decode the 4-byte big-endian payload size out of one of
