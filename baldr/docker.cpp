@@ -1,6 +1,20 @@
+/**
+ * Part of Baldr
+ *
+ * @brief   A minimal Docker Engine API client.
+ *
+ * @author      Gábor Krisztián Girhiny
+ * @created     2026-07-12
+ * @updated     2026-11-07
+ * @status      experimental
+ * @reviewed    none
+ * SPDX-License-Identifier: BSL-1.0
+ */
+
 #include <baldr/docker.hpp>
 
-#include <libutl/rlog.hpp>
+#include <libutl/line_reader.hpp>
+#include <libutl/log.hpp>
 #include <libnova/error.hpp>
 #include <libnova/log.hpp>
 
@@ -11,7 +25,6 @@
 
 #include <array>
 #include <cstdlib>
-#include <iostream>
 #include <limits>
 #include <tuple>
 
@@ -29,10 +42,14 @@ constexpr auto default_api_version = "v1.44";
  *          Docker's 8-byte frame headers, starting at `offset`.
  */
 std::uint32_t frame_payload_size(std::string_view buf, std::size_t offset) {
-    return (static_cast<std::uint8_t>(buf[offset + 4]) << 24) |
-           (static_cast<std::uint8_t>(buf[offset + 5]) << 16) |
-           (static_cast<std::uint8_t>(buf[offset + 6]) << 8) |
-            static_cast<std::uint8_t>(buf[offset + 7]);
+    const auto byte_at = [&](std::size_t index) -> std::uint32_t {
+        return static_cast<std::uint8_t>(buf[offset + index]);
+    };
+
+    return (byte_at(4) << 24)
+         | (byte_at(5) << 16)
+         | (byte_at(6) << 8)
+         | byte_at(7);
 }
 
 } // namespace
@@ -122,6 +139,15 @@ std::string docker_client::create_container(
         body["User"] = *cfg.user;
     }
 
+    if (not cfg.env.empty()) {
+        std::vector<std::string> env;
+        env.reserve(cfg.env.size());
+        for (const auto& [key, value] : cfg.env) {
+            env.push_back(fmt::format("{}={}", key, value));
+        }
+        body["Env"] = env;
+    }
+
     const auto response = request_json("POST", api_prefix() + "/containers/create", body);
     if (not response.contains("Id")) {
         throw nova::exception("Container create failed: {}", response.dump());
@@ -142,7 +168,7 @@ int docker_client::wait_container(const std::string& id) {
     return response["StatusCode"].get<int>();
 }
 
-void docker_client::stream_logs(const std::string& id, bool log_raw) {
+void docker_client::stream_logs(const std::string& id, const rules_t& rules) {
     const auto path = fmt::format("{}/containers/{}/logs?stdout=1&stderr=1&follow=1", api_prefix(), id);
 
     http::request<http::empty_body> req{ http::verb::get, path, 11 };
@@ -161,6 +187,7 @@ void docker_client::stream_logs(const std::string& id, bool log_raw) {
     // buffered instead of waiting for the whole response to finish.
     std::string pending;
     std::array<char, 4096> chunk{};
+    utl::line_reader lines([&rules](std::string& line) { log_output(rules, line); });
 
     while (not parser.is_done()) {
         parser.get().body().data = chunk.data();
@@ -184,27 +211,19 @@ void docker_client::stream_logs(const std::string& id, bool log_raw) {
                 break;
             }
 
-            auto content = std::string_view{ pending }.substr(offset + 8, size);
-            if (content.ends_with('\n')) {
-                content.remove_suffix(1);
-            }
-
-            if (log_raw) {
-                std::cerr << ' ' << content << '\n';
-            } else {
-                nova::log::info("{}", content);
-            }
-
+            lines.feed(std::string_view{ pending }.substr(offset + 8, size));
             offset += 8 + size;
         }
         pending.erase(0, offset);
     }
+    lines.feed_eof();
 }
 
 int docker_run(
     std::string_view image,
     const std::vector<std::string>& cmd,
-    const container_config& cfg
+    const container_config& cfg,
+    const rules_t& rules
 ) {
     docker_client client;
 
@@ -216,20 +235,18 @@ int docker_run(
         client.pull_image(image);
     }
 
-    const auto id = client.create_container(image, cmd, cfg);
-    client.start_container(id);
+    auto container_cfg = cfg;
+    container_cfg.env.merge(utl::log::child_env());
 
-    if (cmd[0].contains("baldr")) {
-        client.stream_logs(id, true);
-    } else {
-        client.stream_logs(id, false);
-    }
+    const auto id = client.create_container(image, cmd, container_cfg);
+    client.start_container(id);
+    client.stream_logs(id, rules);
 
     const int status = client.wait_container(id);
     if (status == 0) {
-        utl::rlog::success("Container exited successfully.");
+        utl::log::success("Container exited successfully.");
     } else {
-        utl::rlog::failure(fmt::format("Container exited with code {}.", status));
+        utl::log::failure(fmt::format("Container exited with code {}.", status));
     }
     return status;
 }
