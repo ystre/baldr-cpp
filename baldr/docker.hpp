@@ -120,7 +120,7 @@ private:
     [[nodiscard]] nlohmann::json request_json(const std::string& method, const std::string& target, const nlohmann::json& body = {});
 
     /**
-     * @brief   API version path prefix, e.g. `/v1.43`; overridable via the
+     * @brief   API version path prefix, e.g. `/v1.44`; overridable via the
      *          `DOCKER_API_VERSION` environment variable.
      */
     [[nodiscard]] static std::string api_prefix();
