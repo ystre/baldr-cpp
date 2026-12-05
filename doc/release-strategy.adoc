@@ -16,7 +16,7 @@ This splits into two independent steps that happen at different times:
   Tagging does not bump anything; it stamps whatever `BALDR_VERSION` already
   is at the chosen commit. Handled by `ci/tag-release.sh` (this doc).
 
-Keeping these separate means the root `VERSION` file always reflects "the
+Keeping these separate means `version.txt` always reflects "the
 next version, if we were to release right now" — useful on its own (e.g.
 `baldr -v` on a plain `master` checkout) — without forcing a tag, a
 changelog entry, or a published artifact for every single change.
@@ -34,7 +34,7 @@ built:
 * `deps/` — submodules (e.g. bumping the `deps/nova-cpp` pointer).
 
 Everything else — `doc/`, `tools/`, `ci/`, `tests/`, `README.md`, and the
-root `VERSION` file itself (a bump is the *consequence* of a
+`version.txt` itself (a bump is the *consequence* of a
 release-relevant change, not one on its own) — is not release-relevant: it
 doesn't change what gets shipped.
 
@@ -54,7 +54,7 @@ bumps patch.
 
 1. Pick the commit on `master` to release (usually just the tip).
 2. Run `ci/tag-release.sh`. It:
-   * Reads the version from the `VERSION` file at that commit.
+   * Reads the version from `version.txt` at that commit.
    * Refuses if `v<version>` is already tagged.
    * Refuses if nothing release-relevant changed since the previous release
      tag (use `--force` to override, e.g. for a re-release).
