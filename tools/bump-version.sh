@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Bumps the version in the root `VERSION` file.
+# Bumps the version in `version.txt`.
 #
 # Usage:
 #   tools/bump-version.sh [major|minor|patch|auto]
@@ -41,7 +41,7 @@ auto_bump_level() {
 }
 
 if [[ "${1:-}" == "--check" ]]; then
-    OLD_VERSION=$(git show "HEAD:VERSION" 2>/dev/null || true)
+    OLD_VERSION=$(git show "HEAD:version.txt" 2>/dev/null || true)
     NEW_VERSION=$(current_version "${VERSION_FILE}")
 
     if [[ -z "${OLD_VERSION}" || -z "${NEW_VERSION}" ]]; then
