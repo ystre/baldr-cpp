@@ -23,6 +23,8 @@ target_include_directories(builder PUBLIC
 
 add_executable(baldr main.cpp)
 target_link_libraries(baldr PRIVATE builder Boost::program_options)
+# Boost.DLL with `std::filesystem` instead of Boost.Filesystem (not built).
+target_compile_definitions(baldr PRIVATE BOOST_DLL_USE_STD_FS)
 code_analysis(baldr PRIVATE)
 
 option(BALDR_STATIC_LINK "Fully statically link the baldr executable" OFF)
