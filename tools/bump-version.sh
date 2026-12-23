@@ -1,6 +1,6 @@
 #!/bin/bash
 #
-# Bumps the version in the root `VERSION` file.
+# Bumps the version in `version.txt`.
 #
 # Usage:
 #   tools/bump-version.sh [major|minor|patch|auto]
@@ -17,7 +17,7 @@ set -euo pipefail
 
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 PROJECT_DIR=$(cd "${SCRIPT_DIR}/.." && pwd)
-VERSION_FILE="${PROJECT_DIR}/VERSION"
+VERSION_FILE="${PROJECT_DIR}/version.txt"
 
 current_version() {
     cat "$1"
@@ -41,7 +41,7 @@ auto_bump_level() {
 }
 
 if [[ "${1:-}" == "--check" ]]; then
-    OLD_VERSION=$(git show "HEAD:VERSION" 2>/dev/null || true)
+    OLD_VERSION=$(git show "HEAD:version.txt" 2>/dev/null || true)
     NEW_VERSION=$(current_version "${VERSION_FILE}")
 
     if [[ -z "${OLD_VERSION}" || -z "${NEW_VERSION}" ]]; then

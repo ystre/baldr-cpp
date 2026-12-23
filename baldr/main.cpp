@@ -23,6 +23,7 @@
 #include <libnova/log.hpp>
 #include <libnova/main.hpp>
 
+#include <boost/dll/runtime_symbol_info.hpp>
 #include <boost/program_options.hpp>
 
 #include <fmt/format.h>
@@ -97,11 +98,13 @@ void print_help(std::ostream& out, const po::options_description& desc) {
 }
 
 /**
- * @brief   Resolve the path of the currently running `baldr` binary, for
- *          bind-mounting it into a `--image` container.
+ * @brief   Resolve the path of the currently running `baldr` binary, with
+ *          symlinks resolved, for bind-mounting it into a `--image` container
+ *          and for finding the `share` directory next to it.
  */
 [[nodiscard]] auto self_exe_path() -> std::filesystem::path {
-    return std::filesystem::read_symlink("/proc/self/exe");
+    // `canonical`: on macOS `program_location` does not resolve symlinks.
+    return std::filesystem::canonical(boost::dll::program_location());
 }
 
 enum class command_type {
