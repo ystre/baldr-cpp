@@ -4,19 +4,19 @@
 # the version currently set in `version.txt`.
 #
 # Usage:
-#   ci/tag-release.sh [--push] [--force] [<ref>]
+#   tools/tag-release.sh [--push] [--force] [<ref>]
 #       Tag <ref> (default: HEAD) as "v<version>".
 #       --push   Also push the created tag to 'origin'.
 #       --force  Tag even if nothing release-relevant changed since the
 #                previous release tag.
 #
-#   ci/tag-release.sh --check
+#   tools/tag-release.sh --check
 #       Report whether anything release-relevant changed since the previous
 #       release tag, without tagging. Exits non-zero if not.
 
 set -euo pipefail
 
-echo "=== Stage: Tag ==="
+: "${WORKSPACE:=$(git -C "$(dirname "$(realpath "$0")")" rev-parse --show-toplevel)}"
 
 source "${WORKSPACE}/tools/release-paths.sh"
 

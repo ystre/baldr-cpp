@@ -13,8 +13,6 @@ set -euo pipefail
 : "${WORKSPACE:=$(git -C "$(dirname "$(realpath "$0")")" rev-parse --show-toplevel)}"
 source "${WORKSPACE}/tools/release-paths.sh"
 
-echo "=== Stage: Version Bump Check ==="
-
 resolve_base() {
     local candidates=(
         "${CI_BASE_REF:-}"

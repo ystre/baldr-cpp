@@ -29,7 +29,7 @@ function setup() {
     chmod -f u+rwx "${FAKE_HOME}" || true
     rm -rf "${FAKE_HOME}" "${PROJECT}"
     mkdir -p "${FAKE_HOME}" "${PROJECT}"
-    cp -r "${TEST_DIR}/cmake-project/CMakeLists.txt" "${TEST_DIR}/cmake-project/src" "${PROJECT}"
+    cp -R "${TEST_DIR}/cmake-project/CMakeLists.txt" "${TEST_DIR}/cmake-project/src" "${PROJECT}"
 }
 
 function baldr() {

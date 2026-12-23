@@ -5,9 +5,6 @@ on:
     branches: [ master ]
   pull_request:
 
-env:
-  WORKSPACE: ${{github.workspace}}
-
 jobs:
   debug-cross-platform:
     strategy:
@@ -38,20 +35,15 @@ jobs:
       run: |
         brew install cmake
 
-    - name: Build
-      run: |
-        conan export "${{env.WORKSPACE}}/deps/nova-cpp/libnova"
-        cmake -S "${{env.WORKSPACE}}" \
-          -B "${{env.WORKSPACE}}/build/debug" \
-          -DCMAKE_BUILD_TYPE=Debug \
-          -DSANITIZERS=asan \
-          -DCMAKE_PROJECT_TOP_LEVEL_INCLUDES="${{env.WORKSPACE}}/env/conan_provider.cmake"
-        cmake --build "${{env.WORKSPACE}}/build/debug"
+    - name: Pipeline
+      env:
+        BALDR_COVERAGE: 0
+        BALDR_CONAN_PROFILE: ""
+      run: ci/pipeline.sh --keep-going --verbose --only unit-test,function-test/smoke
 
-    - name: Unit Test
-      run: |
-        ${{env.WORKSPACE}}/ci/unit-test.sh
-
-    - name: Smoke Test
-      run: |
-        ${{env.WORKSPACE}}/tests/smoke.sh
+    - name: Upload the run
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: pipeline-${{ matrix.os }}
+        path: build/ci/
