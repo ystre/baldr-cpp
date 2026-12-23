@@ -1,12 +1,15 @@
-# Shared by `ci/check-version-bump.sh` and `ci/tag-release.sh`.
+# shellcheck shell=bash disable=SC2034  # sourced: the variables are used by the scripts that source it
+# Shared by `tools/check-version-bump.sh` and `tools/tag-release.sh`.
 
 # Paths whose changes are "release-relevant", i.e. they can change baldr's
 # behavior or how it's built, and so warrant a version bump and count towards
-# "is there something new to release?".
+# "is there something new to release?". Git pathspecs: `:(exclude)` takes a
+# path out again, e.g. a submodule that is tooling, not part of the build.
 RELEASE_RELEVANT_PATHS=(
     'baldr'
     'cmake'
     'deps'
+    ':(exclude)deps/yci'
     'libutl'
     'res'
     'CMakeLists.txt'

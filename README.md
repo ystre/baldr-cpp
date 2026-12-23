@@ -9,9 +9,11 @@ baldr build
 baldr run -t <target>
 ```
 
-For a clean, end-to-end verification, use `ci/e2e.sh`. It copies the content of
-the repository in `/tmp/workspace/baldr`, cleans the untracked content, and
-packages the application. The result can be found in `/tmp/workspace/baldr/package`.
+The CI pipeline is `ci/pipeline.sh`, run with [Ystre CI](https://ystre.github.io/yci)
+(`deps/yci`): `--list` shows the stages, `--only <stage>` runs one. For a clean,
+end-to-end verification, use `ci/pipeline.sh --clean`: it runs every stage on a
+fresh clone of `HEAD` in `/tmp/workspace/baldr`. The installer, the debug info and
+the coverage report end up in `build/ci/latest/artifacts` of this repository.
 
 See `doc` directory for detailed documentation.
 
@@ -20,7 +22,7 @@ See `doc` directory for detailed documentation.
 ```
 ├── baldr                   # Baldr CLI tool
 ├── cmake                   # Internal CMake modules
-├── ci                      # CI-like workflow
+├── ci                      # CI pipeline (Ystre CI)
 ├── doc
 ├── libutl                  # Utility library (will be moved out for reuse)
 ├── tests                   # Functional tests

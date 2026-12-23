@@ -1,3 +1,6 @@
 [submodule "deps/nova-cpp"]
 	path = deps/nova-cpp
 	url = https://github.com/GK72/nova-cpp
+[submodule "deps/yci"]
+	path = deps/yci
+	url = https://github.com/ystre/yci
