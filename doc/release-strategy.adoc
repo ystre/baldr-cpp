@@ -31,7 +31,8 @@ built:
 * `cmake/`, `CMakeLists.txt`, `settings.cmake`, `dependencies.cmake` — build
   configuration.
 * `conanfile.txt` — Conan dependencies.
-* `deps/` — submodules (e.g. bumping the `deps/nova-cpp` pointer).
+* `deps/` — submodules (e.g. bumping the `deps/nova-cpp` pointer), except
+  `deps/yci`, the CI framework, which is not part of the build.
 
 Everything else — `doc/`, `tools/`, `ci/`, `tests/`, `README.md`, and the
 `version.txt` itself (a bump is the *consequence* of a

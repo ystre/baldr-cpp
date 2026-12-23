@@ -213,6 +213,15 @@ summary() {
               "$(du -sh "${YCI_ARTIFACTS}" | cut -f1)"
 }
 
+# A clean run clones this repository, so `origin` of the clone is this repository and its `master`
+# is HEAD here: the base comes from the remote of the repository the pipeline started from instead
+version_bump() {
+    if [[ -z "${CI_BASE_REF:-}" && "${YCI_SOURCE}" != "${PWD}" ]]; then
+        CI_BASE_REF="$(git -C "${YCI_SOURCE}" rev-parse --verify --quiet "origin/${GITHUB_BASE_REF:-master}")" || true
+    fi
+    CI_BASE_REF="${CI_BASE_REF:-}" tools/check-version-bump.sh
+}
+
 # Tags the commit in the repository the pipeline started from, so that a clean run tags it too
 tag_release() {
     WORKSPACE="${YCI_SOURCE}" tools/tag-release.sh "$(git rev-parse HEAD)"
@@ -220,7 +229,7 @@ tag_release() {
 
 yci::init baldr
 
-yci::stage version-bump                                                        -- tools/check-version-bump.sh
+yci::stage version-bump                                                        -- version_bump
 yci::stage lint-shell      --paths 'ci/ tools/ tests/*.sh'                     -- lint_shell
 yci::stage build           --paths "${CPP_PATHS} tests/"                       -- build
 yci::stage unit-test       --paths "${CPP_PATHS} tests/"        --needs build  -- unit_test

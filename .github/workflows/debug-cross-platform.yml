@@ -39,7 +39,7 @@ jobs:
       env:
         BALDR_COVERAGE: 0
         BALDR_CONAN_PROFILE: ""
-      run: ci/pipeline.sh --keep-going --verbose --only unit-test,function-test/smoke
+      run: ci/pipeline.sh --verbose --only unit-test,function-test/smoke
 
     - name: Upload the run
       uses: actions/upload-artifact@v4
