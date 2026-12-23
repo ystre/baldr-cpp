@@ -20,11 +20,6 @@ set -euo pipefail
 
 source "${WORKSPACE}/tools/release-paths.sh"
 
-# Version as of $1 (a ref, default: the ref being tagged).
-current_version() {
-    version_at "${1:-${REF}}"
-}
-
 # Most recent release tag, or empty if there isn't one yet.
 last_release_tag() {
     git -C "${WORKSPACE}" describe --tags --abbrev=0 --match 'v*' 2>/dev/null || true
@@ -73,7 +68,7 @@ if [[ "${CHECK_ONLY}" == true ]]; then
     exit 0
 fi
 
-VERSION=$(current_version)
+VERSION=$(version_at "${REF}")
 TAG="v${VERSION}"
 
 if git -C "${WORKSPACE}" rev-parse "${TAG}" >/dev/null 2>&1; then

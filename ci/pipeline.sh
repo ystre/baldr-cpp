@@ -38,9 +38,23 @@ cmake_common() {
     [[ -z "${BALDR_CONAN_PROFILE}" ]] || printf '%s\n' "-DCONAN_HOST_PROFILE=${PWD}/${BALDR_CONAN_PROFILE}"
 }
 
+# The same shellcheck everywhere, the version in env/shellcheck-version: the CI runner installs that
+# release, and another version fails here, as its checks differ
 lint_shell() {
     command -v shellcheck >/dev/null || yci::skip "shellcheck not installed"
+    local expected actual
+
+    expected="$(cat env/shellcheck-version)"
+    actual="$(shellcheck --version | awk '/^version:/ { print $2 }')"
+
+    if [[ "${actual}" != "${expected}" ]]; then
+        echo "shellcheck ${actual}, but env/shellcheck-version says ${expected}: install that one, or update the file" >&2
+        return 1
+    fi
+
     shellcheck ci/*.sh tools/*.sh tests/*.sh
+
+    yci::note "shellcheck ${actual}"
 }
 
 build() {
@@ -230,7 +244,7 @@ tag_release() {
 yci::init baldr
 
 yci::stage version-bump                                                        -- version_bump
-yci::stage lint-shell      --paths 'ci/ tools/ tests/*.sh'                     -- lint_shell
+yci::stage lint-shell      --paths 'ci/ tools/ tests/*.sh env/shellcheck-version' -- lint_shell
 yci::stage build           --paths "${CPP_PATHS} tests/"                       -- build
 yci::stage unit-test       --paths "${CPP_PATHS} tests/"        --needs build  -- unit_test
 yci::stage classifier-test --paths "${CPP_PATHS} ${TEST_PATHS}" --needs build  -- classifier_test

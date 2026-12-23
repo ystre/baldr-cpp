@@ -23,7 +23,14 @@ jobs:
     - name: Install build tools
       run: |
         sudo apt update
-        sudo apt install -y build-essential cmake gcovr makeself shellcheck
+        sudo apt install -y build-essential cmake gcovr makeself
+
+    - name: Install shellcheck
+      run: |
+        version="$(cat env/shellcheck-version)"
+        curl -fsSL "https://github.com/koalaman/shellcheck/releases/download/v${version}/shellcheck-v${version}.linux.x86_64.tar.xz" \
+          | tar -xJ -C "${RUNNER_TEMP}"
+        echo "${RUNNER_TEMP}/shellcheck-v${version}" >> "${GITHUB_PATH}"
 
     - name: Pipeline
       run: ci/pipeline.sh --strict --verbose     # every stage in full, folded per stage
